@@ -1,149 +1,198 @@
-/**
- * @file bot.c
- * @brief Handles the bot's decision-making and gameplay.
- *
- * Contains the functions responsible for selecting moves,
- * executing them and checking winning conditions.
- */
 
 #include <stdio.h>
-#include <stdlib.h>
 
-#include "bot.h"
 #include "board.h"
-#include "matchbox.h"
-
 
 /**
- * @brief Selects a move using weighted random selection.
+ * @brief Displays the current game board in the console.
  *
- * Each available move has a probability represented by its
- * associated chance value.
- *
- * If all moves have zero probability, a random move is selected.
- *
- * @param match_box MatchBox containing the available moves and their probabilities.
- *
- * @return Index of the selected move, or -1 if no move is available.
+ * @param board The game board to display.
  */
-int Choose_Move(const MatchBox *match_box)
+void Show_Board(Board board)
 {
-    if (match_box->nb_choices <= 0) {
-        return -1;
-    }
+    printf("\n");
 
-    int total = 0;
+    for (int row = 0; row < MAX_ROW; row++) {
 
-    // Calculate total probability
-    for (int i = 0; i < match_box->nb_choices; i++) {
+        for (int col = 0; col < MAX_COLUMN; col++) {
 
-        if (match_box->chances[i] > 0) {
-            total += match_box->chances[i];
-        }
-    }
+            char symbol = ' ';
 
-    // All moves have zero probability
-    if (total <= 0) {
-        return rand() % match_box->nb_choices;
-    }
-
-    // Weighted random selection
-    int random = rand() % total;
-
-    for (int i = 0; i < match_box->nb_choices; i++) {
-
-        if (match_box->chances[i] > 0) {
-
-            if (random < match_box->chances[i]) {
-                return i;
+            if (board[row][col] == X) {
+                symbol = 'X';
+            }
+            else if (board[row][col] == O) {
+                symbol = 'O';
             }
 
-            random -= match_box->chances[i];
+            printf(" %c ", symbol);
+
+            if (col < MAX_COLUMN - 1) {
+                printf("|");
+            }
+        }
+
+        printf("\n");
+
+        if (row < MAX_ROW - 1) {
+            printf("---+---+---\n");
         }
     }
 
-    return -1;
+    printf("\n");
 }
 
 
 /**
- * @brief Makes the bot play one move and checks if it wins.
+ * @brief Checks whether a player has won the game.
  *
- * Searches for the current board configuration in the bot's memory.
- * If the configuration does not exist, a new MatchBox is created.
+ * Checks the row, column and diagonals associated with
+ * the last move.
  *
- * The bot then selects a move, records its decision,
- * updates the game board and checks for a victory.
+ * @param board The current game board.
+ * @param turn The player to check.
+ * @param row Row index of the last move.
+ * @param col Column index of the last move.
  *
- * @param bot Pointer to the bot containing its memory and game history.
- * @param game_board Current game board.
- *
- * @return 1 if the bot wins, otherwise 0.
+ * @return 1 if the player has won, otherwise 0.
  */
-int Bot_Play_AND_WON(Bot *bot, Board game_board)
+int Check_If_Winner(
+    const Board board,
+    Turn turn,
+    int row,
+    int col
+)
 {
-    int found_index = -1;
-
-    MatchBox found_match_box =
-        Find_MatchBox(bot, game_board, &found_index);
-
-    // Create a new MatchBox if necessary
-    if (found_index == -1) {
-
-        if (bot->nb_match_boxes >= NB_OF_ALL_POSSIBILITIES) {
-            printf("Bot memory is full.\n");
-            return 0;
-        }
-
-        found_index = bot->nb_match_boxes;
-
-        Add_MatchBox_In_Memory(
-            &bot->memory[found_index],
-            game_board
-        );
-
-        found_match_box = bot->memory[found_index];
-
-        bot->nb_match_boxes++;
-    }
-
-    int choice_index = Choose_Move(&found_match_box);
-
-    if (choice_index < 0 ||
-        choice_index >= found_match_box.nb_choices) {
-
-        printf("No valid move available for the bot.\n");
+    if (row < 0 || row >= MAX_ROW ||
+        col < 0 || col >= MAX_COLUMN) {
         return 0;
     }
 
-    // Record the bot's decision
-    if (bot->nb_current_game_moves < MAX_TURNS_OF_ALL_PLAYERS) {
+    GridValue symbol = (turn == BOT_X) ? X : O;
 
-        int current_game_index = bot->nb_current_game_moves;
+    // Check row
+    int won = 1;
 
-        bot->current_game_history[current_game_index].matchbox_index =
-            found_index;
+    for (int c = 0; c < MAX_COLUMN; c++) {
 
-        bot->current_game_history[current_game_index].choice_index =
-            choice_index;
-
-        bot->nb_current_game_moves++;
+        if (board[row][c] != symbol) {
+            won = 0;
+            break;
+        }
     }
 
-    // Execute the selected move
-    int row = found_match_box.choices[choice_index][0];
-    int col = found_match_box.choices[choice_index][1];
-
-    game_board[row][col] = X;
-
-    printf("Bot:\n");
-    Show_Board(game_board);
-
-    if (Check_If_Winner(game_board, BOT_X, row, col)) {
-
-        printf("Bot wins!\n");
+    if (won) {
         return 1;
     }
 
+    // Check column
+    won = 1;
+
+    for (int r = 0; r < MAX_ROW; r++) {
+
+        if (board[r][col] != symbol) {
+            won = 0;
+            break;
+        }
+    }
+
+    if (won) {
+        return 1;
+    }
+
+    // Check main diagonal
+    if (row == col) {
+
+        won = 1;
+
+        for (int i = 0; i < MAX_ROW; i++) {
+
+            if (board[i][i] != symbol) {
+                won = 0;
+                break;
+            }
+        }
+
+        if (won) {
+            return 1;
+        }
+    }
+
+    // Check secondary diagonal
+    if (row + col == MAX_ROW - 1) {
+
+        won = 1;
+
+        for (int i = 0; i < MAX_ROW; i++) {
+
+            if (board[i][MAX_COLUMN - 1 - i] != symbol) {
+                won = 0;
+                break;
+            }
+        }
+
+        if (won) {
+            return 1;
+        }
+    }
+
     return 0;
+}
+
+
+/**
+ * @brief Compares two game board configurations.
+ *
+ * @param board1 First board to compare.
+ * @param board2 Second board to compare.
+ *
+ * @return 1 if both boards are identical, otherwise 0.
+ */
+int Compare_Board(
+    const Board board1,
+    const Board board2
+)
+{
+    for (int row = 0; row < MAX_ROW; row++) {
+
+        for (int col = 0; col < MAX_COLUMN; col++) {
+
+            if (board1[row][col] != board2[row][col]) {
+                return 0;
+            }
+        }
+    }
+
+    return 1;
+}
+
+
+/**
+ * @brief Reverses the values of a game board.
+ *
+ * Exchanges X and O while keeping empty cells unchanged.
+ *
+ * @param old_board Original board.
+ * @param new_board Destination board.
+ */
+void Reverse_Board(
+    const Board old_board,
+    Board new_board
+)
+{
+    for (int row = 0; row < MAX_ROW; row++) {
+
+        for (int col = 0; col < MAX_COLUMN; col++) {
+
+            if (old_board[row][col] == X) {
+                new_board[row][col] = O;
+            }
+            else if (old_board[row][col] == O) {
+                new_board[row][col] = X;
+            }
+            else {
+                new_board[row][col] = EMPTY;
+            }
+        }
+    }
 }
