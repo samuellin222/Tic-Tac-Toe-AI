@@ -8,8 +8,7 @@
  */
 
 #include "matchbox.h"
-#include "board.h"
-
+#include "../Board/board.h"
 
 /**
  * @brief Searches for a MatchBox corresponding to a given board.

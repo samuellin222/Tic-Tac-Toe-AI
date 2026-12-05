@@ -9,6 +9,7 @@
 #include <stdio.h>
 
 #include "memory.h"
+#pragma warning(disable: 4996)
 
 
 /**

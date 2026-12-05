@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "config.h"
+#include "../Config/config.h"
 
 /**
  * @brief Loads the bot's MatchBox memory from a binary file.

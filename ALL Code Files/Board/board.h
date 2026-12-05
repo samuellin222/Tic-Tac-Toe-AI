@@ -5,7 +5,7 @@
 
 #pragma once
 
-#include "config.h"
+#include "../Config/config.h"
 
 /**
  * @brief Displays the current game board in the console.

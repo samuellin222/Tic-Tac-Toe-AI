@@ -3,9 +3,11 @@
 #include <string.h>
 #include <time.h>
 
-#include "config.h"
-#include "game.h"
-#include "memory.h"
+#include "Config/config.h"
+#include "Game/game.h"
+#include "Memory/memory.h"
+
+#pragma warning(disable: 4996)
 
 int main(void)
 {
@@ -38,7 +40,7 @@ int main(void)
     int nb_game = 1;
 
     // Load previous AI memory
-    if (Load_Memory(&bot, "BOT1_memory.dat")) {
+    if (Load_Memory(&bot, "../Saved Files/BOT1_memory.dat")) {
 
         printf(
             "Bot memory loaded: %d MatchBoxes.\n",

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "config.h"
+#include "../Config/config.h"
 
 /**
  * @brief Makes the bot play a move and checks whether it wins.

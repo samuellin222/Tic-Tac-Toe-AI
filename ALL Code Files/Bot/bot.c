@@ -2,9 +2,9 @@
 #include <stdlib.h>
 
 #include "bot.h"
-#include "board.h"
-#include "matchbox.h"
-
+#include "../Board/board.h"
+#include "../Matchbox/matchbox.h"
+#pragma warning(disable: 4996)
 /**
  * @brief Selects a move randomly according to the probability of each available move.
  *

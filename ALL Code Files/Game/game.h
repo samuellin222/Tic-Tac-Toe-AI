@@ -1,6 +1,6 @@
 #pragma once
 
-#include "config.h"
+#include "../Config/config.h"
 
 /**
  * @brief Runs a game between the bot and the human player.

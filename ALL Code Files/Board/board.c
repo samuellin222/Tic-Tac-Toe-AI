@@ -1,8 +1,9 @@
 
 #include <stdio.h>
 
-#include "board.h"
 
+#include "board.h"
+#pragma warning(disable: 4996)
 /**
  * @brief Displays the current game board in the console.
  *

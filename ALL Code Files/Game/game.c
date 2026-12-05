@@ -2,9 +2,11 @@
 #include <stdlib.h>
 
 #include "game.h"
-#include "board.h"
-#include "bot.h"
-#include "matchbox.h"
+#include "../Board//board.h"
+#include "../Bot/bot.h"
+#include "../Matchbox/matchbox.h"
+
+#pragma warning(disable: 4996)
 
 #define MAX_CHANCE 1000
 
